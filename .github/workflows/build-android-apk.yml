@@ -2,7 +2,7 @@ name: Build Rejimyar Android APK
 
 on:
   push:
-    branches: [feature/android-apk-wrapper]
+    branches: [main, feature/android-apk-wrapper]
     paths:
       - 'android/**'
       - '.github/workflows/build-android-apk.yml'

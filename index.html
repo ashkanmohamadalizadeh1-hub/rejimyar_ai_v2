@@ -51,7 +51,7 @@
 <div class="stat"><small>نخ‌های نکشیده</small><strong id="quitTotalCount">۰</strong><em>نخ</em></div>
 <div class="stat"><small>ثبت امروز</small><strong id="quitTodayCount">۰</strong><em>نخ</em></div>
 </div>
-<div class="progress-wrap"><div class="progress-meta"><span>ارزش هر نخ نکشیده</span><span id="quitUnitValue">۳۳۵ تومان</span></div><div class="progress"><span id="quitProgressBar" style="width:0%"></span></div></div>
+<div class="progress-wrap"><div class="progress-meta"><span>ارزش هر نخ نکشیده</span><strong id="quitUnitValue">۶٬۵۰۰ تومان</strong></div></div>
 </section>
 <section class="card" style="margin-top:14px">
 <div class="card-head"><h3>یک نخ نکشیدم</h3><span class="pill">ثبت دستی</span></div>
@@ -155,7 +155,7 @@ const counts=quitCounts(),unit=quitUnitPrice(),saved=counts.total*unit;
 $('quitSavedMoney').textContent=fa(saved);$('quitTotalCount').textContent=fa(counts.total);$('quitTodayCount').textContent=fa(counts.today);$('quitUnitValue').textContent=fa(unit)+' تومان';
 $('quitAddOne').textContent='＋ ثبت یک نخ نکشیده · +'+fa(unit)+' تومان';
 $('quitUnitPriceInput').value=quitData.unitPrice;
-const dailyGoal=20;$('quitProgressBar').style.width=Math.min(100,counts.today/dailyGoal*100)+'%';
+
 const rows=Object.entries(quitData.daily).filter(([,v])=>Number(v)>0).sort(([a],[b])=>b.localeCompare(a));
 $('quitHistory').innerHTML=rows.length?rows.map(([date,count])=>'<div class="meal-item"><div class="meal-info"><b>'+new Date(date+'T12:00:00').toLocaleDateString('fa-IR')+'</b><small>'+fa(count)+' نخ نکشیده</small></div><div class="meal-cal"><b>'+fa(count*unit)+' تومان</b></div></div>').join(''):'<div class="empty">هنوز نخ نکشیده‌ای ثبت نشده است. اولین قدمت را ثبت کن.</div>';
 }

@@ -56,18 +56,17 @@
 <section class="card" style="margin-top:14px">
 <div class="card-head"><h3>یک نخ نکشیدم</h3><span class="pill">ثبت دستی</span></div>
 <p class="hint">هر بار که تصمیم گرفتی یک نخ نکشی، دکمه را یک بار بزن. شمارنده و پس‌اندازت افزایش پیدا می‌کند.</p>
-<button class="btn" id="quitAddOne" style="width:100%;padding:15px;font-size:16px">＋ ثبت یک نخ نکشیده · +۳۳۵ تومان</button>
+<button class="btn" id="quitAddOne" style="width:100%;padding:15px;font-size:16px">＋ ثبت یک نخ نکشیده · +۶٬۵۰۰ تومان</button>
 <button class="btn ghost" id="quitUndo" style="width:100%;margin-top:8px">برگرداندن آخرین ثبت امروز</button>
 <div class="notice" style="margin-top:12px">اگر یک روز لغزش داشتی، لازم نیست پیشرفت قبلی را پاک کنی. این بخش برای حمایت از مسیر توست، نه قضاوت‌کردن.</div>
 </section>
 <section class="card" style="margin-top:14px">
 <div class="card-head"><h3>تنظیم قیمت سیگار</h3><span class="hint">قابل ویرایش</span></div>
 <div class="form-grid">
-<div class="field"><label>قیمت هر بسته (تومان)</label><input id="quitPackPrice" type="number" min="1" max="100000000" value="6700"></div>
-<div class="field"><label>تعداد نخ در بسته</label><input id="quitPackSize" type="number" min="1" max="100" value="20"></div>
+<div class="field" style="grid-column:1/-1"><label>قیمت هر نخ (تومان)</label><input id="quitUnitPriceInput" type="number" min="1" max="10000000" value="6500" inputmode="numeric"></div>
 </div>
-<button class="btn ghost" id="quitSaveSettings" style="width:100%;margin-top:10px">ذخیره قیمت و تعداد نخ</button>
-<p class="hint" id="quitSettingsHint">مبنای فعلی: هر بسته ۶٬۷۰۰ تومان و ۲۰ نخ؛ هر نخ ۳۳۵ تومان.</p>
+<button class="btn ghost" id="quitSaveSettings" style="width:100%;margin-top:10px">ذخیره قیمت هر نخ</button>
+<p class="hint" id="quitSettingsHint">مبنای فعلی: هر نخ نکشیده = ۶٬۵۰۰ تومان.</p>
 </section>
 <section class="card" style="margin-top:14px">
 <div class="card-head"><h3>پس‌انداز روزانه</h3><span class="hint">بر اساس ثبت‌های تو</span></div>
@@ -86,8 +85,8 @@ const foods=[
 ];
 const quick={eggwhite:{food:5,grams:33,type:"صبحانه"},eggyolk:{food:6,grams:17,type:"صبحانه"},yogurt:{food:10,grams:150,type:"میان‌وعده"},banana:{food:23,grams:118,type:"میان‌وعده"}};
 const $=id=>document.getElementById(id),num=v=>Number(v)||0,fa=v=>Math.round(v).toLocaleString('fa-IR'),today=new Date().toLocaleDateString('en-CA');
-let entries=[],dailyLogs={},activeDate=today,weights=[],profile={},quitData={packPrice:6700,packSize:20,daily:{}};
-try{const s=JSON.parse(localStorage.getItem('rejimyar_v2')||'{}');dailyLogs=s.days&&typeof s.days==='object'?s.days:{};if(!Object.keys(dailyLogs).length&&Array.isArray(s.entries)&&s.entries.length)dailyLogs[s.date||today]=s.entries;entries=dailyLogs[activeDate]||[];weights=Array.isArray(s.weights)?s.weights:[];profile=s.profile||{};if(s.quit&&typeof s.quit==='object')quitData={packPrice:Number(s.quit.packPrice)||6700,packSize:Number(s.quit.packSize)||20,daily:s.quit.daily&&typeof s.quit.daily==='object'?s.quit.daily:{}};if(s.goal)$('goal').value=s.goal}catch(e){}
+let entries=[],dailyLogs={},activeDate=today,weights=[],profile={},quitData={unitPrice:6500,daily:{}};
+try{const s=JSON.parse(localStorage.getItem('rejimyar_v2')||'{}');dailyLogs=s.days&&typeof s.days==='object'?s.days:{};if(!Object.keys(dailyLogs).length&&Array.isArray(s.entries)&&s.entries.length)dailyLogs[s.date||today]=s.entries;entries=dailyLogs[activeDate]||[];weights=Array.isArray(s.weights)?s.weights:[];profile=s.profile||{};if(s.quit&&typeof s.quit==='object')quitData={unitPrice:Number(s.quit.unitPrice)||6500,daily:s.quit.daily&&typeof s.quit.daily==='object'?s.quit.daily:{}};if(s.goal)$('goal').value=s.goal}catch(e){}
 $('todayLabel').textContent=new Date().toLocaleDateString('fa-IR',{weekday:'long',day:'numeric',month:'long'});$('heroDate').textContent=$('todayLabel').textContent;$('weightDate').value=today;$('logDate').value=today;
 const foodCategories={
 "غلات و نان":["برنج پخته","نان سنگک","نان بربری","نان لواش","ماکارونی پخته"],
@@ -148,21 +147,21 @@ function renderWeights(){const sorted=weights.slice().sort((a,b)=>a.date.localeC
 $('addWeight').onclick=()=>{const value=num($('weightEntry').value),date=$('weightDate').value;if(value<20||value>350||!date){alert('وزن و تاریخ معتبر وارد کن.');return}weights=weights.filter(x=>x.date!==date);weights.push({date,value});weights.sort((a,b)=>a.date.localeCompare(b.date));save();renderWeights();$('weightEntry').value=''};
 if(profile.age){for(const k of ['age','weight','height','sex','activity','target'])if(profile[k]!==undefined)$(k).value=profile[k]}
 
-// نفس نو: ثبت دستی هر نخ نکشیده و محاسبه پس‌انداز بر اساس قیمت بسته
-function quitUnitPrice(){return quitData.packPrice/Math.max(1,quitData.packSize)}
+// نفس نو: محاسبه مستقیم بر اساس قیمت هر نخ نکشیده
+function quitUnitPrice(){return Math.max(1,Number(quitData.unitPrice)||6500)}
 function quitCounts(){const values=Object.values(quitData.daily).map(v=>Math.max(0,Number(v)||0));return {total:values.reduce((a,b)=>a+b,0),today:Math.max(0,Number(quitData.daily[today])||0)}}
 function renderQuit(){
 const counts=quitCounts(),unit=quitUnitPrice(),saved=counts.total*unit;
 $('quitSavedMoney').textContent=fa(saved);$('quitTotalCount').textContent=fa(counts.total);$('quitTodayCount').textContent=fa(counts.today);$('quitUnitValue').textContent=fa(unit)+' تومان';
 $('quitAddOne').textContent='＋ ثبت یک نخ نکشیده · +'+fa(unit)+' تومان';
-$('quitPackPrice').value=quitData.packPrice;$('quitPackSize').value=quitData.packSize;
-const max=Math.max(1,quitData.packSize);$('quitProgressBar').style.width=Math.min(100,counts.today/max*100)+'%';
+$('quitUnitPriceInput').value=quitData.unitPrice;
+const dailyGoal=20;$('quitProgressBar').style.width=Math.min(100,counts.today/dailyGoal*100)+'%';
 const rows=Object.entries(quitData.daily).filter(([,v])=>Number(v)>0).sort(([a],[b])=>b.localeCompare(a));
 $('quitHistory').innerHTML=rows.length?rows.map(([date,count])=>'<div class="meal-item"><div class="meal-info"><b>'+new Date(date+'T12:00:00').toLocaleDateString('fa-IR')+'</b><small>'+fa(count)+' نخ نکشیده</small></div><div class="meal-cal"><b>'+fa(count*unit)+' تومان</b></div></div>').join(''):'<div class="empty">هنوز نخ نکشیده‌ای ثبت نشده است. اولین قدمت را ثبت کن.</div>';
 }
 $('quitAddOne').onclick=()=>{quitData.daily[today]=(Number(quitData.daily[today])||0)+1;save();renderQuit()};
 $('quitUndo').onclick=()=>{const count=Number(quitData.daily[today])||0;if(count<=0)return;quitData.daily[today]=count-1;if(!quitData.daily[today])delete quitData.daily[today];save();renderQuit()};
-$('quitSaveSettings').onclick=()=>{const price=num($('quitPackPrice').value),size=num($('quitPackSize').value);if(price<1||price>100000000||size<1||size>100){$('quitSettingsHint').textContent='قیمت و تعداد نخ معتبر وارد کن.';return}quitData.packPrice=price;quitData.packSize=size;save();$('quitSettingsHint').textContent='ذخیره شد؛ ارزش هر نخ '+fa(quitUnitPrice())+' تومان است.';renderQuit()};
+$('quitSaveSettings').onclick=()=>{const price=num($('quitUnitPriceInput').value);if(price<1||price>10000000){$('quitSettingsHint').textContent='قیمت هر نخ را به‌درستی وارد کن.';return}quitData.unitPrice=price;save();$('quitSettingsHint').textContent='ذخیره شد؛ هر نخ نکشیده '+fa(quitUnitPrice())+' تومان به پس‌اندازت اضافه می‌کند.';renderQuit()};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('PWA registration failed',err)));
 preview();render();renderQuit();
 </script></body></html>

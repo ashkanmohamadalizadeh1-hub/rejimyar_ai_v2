@@ -25,9 +25,9 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response => {
       const copy = response.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put('./', copy));
+      caches.open(CACHE_NAME).then(cache => cache.put(new Request(self.registration.scope), copy));
       return response;
-    }).catch(() => caches.match('./').then(cached => cached || caches.match('./index.html'))));
+    }).catch(() => caches.match(new Request(self.registration.scope)).then(cached => cached || caches.match(new URL('index.html', self.registration.scope).href))));
     return;
   }
   event.respondWith(caches.match(request).then(cached => {

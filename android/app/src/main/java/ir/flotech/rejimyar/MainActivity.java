@@ -1,60 +1,47 @@
 package ir.flotech.rejimyar;
 
-import android.app.Activity;
+import android.app.*;
 import android.os.Bundle;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-import android.webkit.WebResourceRequest;
-import android.content.Intent;
-import android.net.Uri;
-import android.view.View;
-import android.view.WindowManager;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.content.*;
+import android.database.Cursor;
+import android.database.sqlite.*;
+import android.view.*;
+import android.widget.*;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 public class MainActivity extends Activity {
-    private WebView webView;
-    private static final String APP_URL = "https://rejimyar-ai-v2.onrender.com/";
-
-    @Override public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(android.graphics.Color.rgb(7, 20, 38));
-        getWindow().setNavigationBarColor(android.graphics.Color.rgb(7, 20, 38));
-        webView = new WebView(this);
-        webView.setBackgroundColor(android.graphics.Color.rgb(7, 20, 38));
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setLoadsImagesAutomatically(true);
-        settings.setMediaPlaybackRequiresUserGesture(false);
-        settings.setSupportZoom(false);
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                if ("https".equals(uri.getScheme()) && "rejimyar-ai-v2.onrender.com".equals(uri.getHost())) return false;
-                try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); } catch (Exception ignored) {}
-                return true;
-            }
-        });
-        setContentView(webView);
-        if (savedInstanceState != null) webView.restoreState(savedInstanceState);
-        else webView.loadUrl(APP_URL);
-    }
-
-    @Override protected void onSaveInstanceState(Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (webView != null) webView.saveState(outState);
-    }
-
-    @Override public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
-    }
-
-    @Override protected void onDestroy() {
-        if (webView != null) { webView.destroy(); webView = null; }
-        super.onDestroy();
-    }
+ private static final int BG=Color.rgb(7,20,38),PANEL=Color.rgb(13,34,59),PANEL2=Color.rgb(16,42,70),TEAL=Color.rgb(49,210,203),MUTED=Color.rgb(145,169,189),RED=Color.rgb(255,127,134),WHITE=Color.rgb(237,247,255);
+ private DB db;private LinearLayout root,body,activeCard;private String page="خانه";private int goal=2000;
+ private final String[] tabs={"خانه","ثبت غذا","سوابق","وزن","نفس نو"};
+ private final Food[] foods={
+ new Food("برنج پخته",130,2.7,28,.3),new Food("نان سنگک",260,9,52,1.5),new Food("نان بربری",270,9,53,2),new Food("نان لواش",290,9,58,1.5),new Food("تخم‌مرغ کامل",155,13,1.1,11),new Food("سفیده تخم‌مرغ",52,10.9,.7,.2),new Food("زرده تخم‌مرغ",322,15.9,3.6,26.5),new Food("پنیر سفید",260,15,3,21),new Food("گردو",654,15,14,65),new Food("شیر کم‌چرب",46,3.4,5,1.5),new Food("ماست ساده",61,3.5,4.7,3.3),new Food("سینه مرغ پخته",165,31,0,3.6),new Food("گوشت گوساله پخته",250,26,0,16),new Food("ماهی کبابی",180,25,0,8),new Food("قورمه‌سبزی",160,8,10,9),new Food("قیمه",170,8,16,8),new Food("کباب کوبیده",290,17,2,23),new Food("جوجه‌کباب",190,27,2,8),new Food("عدس‌پلو",170,6,29,3),new Food("آبگوشت",150,10,8,8),new Food("خوراک لوبیا",120,7,18,2),new Food("سیب‌زمینی آب‌پز",87,1.9,20,.1),new Food("سیب",52,.3,14,.2),new Food("موز",89,1.1,23,.3),new Food("پرتقال",47,.9,12,.1),new Food("خرما",282,2.5,75,.4),new Food("بادام",579,21,22,50),new Food("خیار",15,.7,3.6,.1),new Food("گوجه‌فرنگی",18,.9,3.9,.2),new Food("سالاد بدون سس",25,1.2,5,.2),new Food("روغن زیتون",884,0,0,100),new Food("دوغ",35,2,4,1.5),new Food("نوشابه معمولی",42,0,10.6,0),new Food("نوشابه رژیمی",1,0,0,0),new Food("ماکارونی پخته",158,5.8,31,.9),new Food("سوپ جو",55,2,9,1.2)};
+ @Override public void onCreate(Bundle b){super.onCreate(b);db=new DB(this);getWindow().setStatusBarColor(BG);getWindow().setNavigationBarColor(BG);show();}
+ private String today(){return new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());}
+ private String fa(double n){return String.format(Locale.US,"%,.0f",n).replace('0','۰').replace('1','۱').replace('2','۲').replace('3','۳').replace('4','۴').replace('5','۵').replace('6','۶').replace('7','۷').replace('8','۸').replace('9','۹');}
+ private GradientDrawable shape(int color,int stroke){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(22);if(stroke!=0)d.setStroke(1,stroke);return d;}
+ private TextView text(String s,int size,int color,boolean bold){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(color);t.setGravity(Gravity.RIGHT);t.setTypeface(Typeface.DEFAULT,bold?Typeface.BOLD:Typeface.NORMAL);t.setPadding(0,3,0,3);return t;}
+ private LinearLayout column(){LinearLayout l=new LinearLayout(this);l.setOrientation(1);return l;}
+ private LinearLayout row(){LinearLayout l=new LinearLayout(this);l.setOrientation(0);l.setGravity(Gravity.CENTER_VERTICAL);return l;}
+ private Button button(String label,Runnable action){Button b=new Button(this);b.setText(label);b.setTextColor(BG);b.setTextSize(13);b.setAllCaps(false);b.setBackground(shape(TEAL,0));b.setOnClickListener(v->action.run());return b;}
+ private EditText edit(String hint,String value,int type){EditText e=new EditText(this);e.setSingleLine(true);e.setHint(hint);e.setText(value);e.setTextColor(WHITE);e.setHintTextColor(MUTED);e.setInputType(type);e.setPadding(14,8,14,8);e.setBackground(shape(Color.rgb(8,26,44),Color.rgb(41,68,93)));return e;}
+ private void card(String title,String subtitle){activeCard=column();activeCard.setBackground(shape(PANEL,Color.rgb(29,59,88)));activeCard.setPadding(18,16,18,16);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.setMargins(0,0,0,12);body.addView(activeCard,lp);activeCard.addView(text(title,16,WHITE,true));if(subtitle!=null)activeCard.addView(text(subtitle,11,MUTED,false));}
+ private void show(){root=column();root.setBackgroundColor(BG);root.setPadding(16,12,16,10);setContentView(root);LinearLayout header=row();header.addView(text("✦  رژیم‌یار",23,TEAL,true),new LinearLayout.LayoutParams(0,-2,1));header.addView(text("همراه تغذیه و تناسب اندام",10,MUTED,false));root.addView(header);LinearLayout nav=row();nav.setPadding(0,12,0,12);for(String t:tabs){Button b=new Button(this);b.setText(t);b.setTextSize(10);b.setAllCaps(false);b.setTextColor(page.equals(t)?TEAL:MUTED);b.setBackground(shape(page.equals(t)?PANEL2:BG,page.equals(t)?TEAL:0));b.setOnClickListener(v->{page=t;show();});LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,48,1);p.setMargins(2,0,2,0);nav.addView(b,p);}root.addView(nav);ScrollView scroll=new ScrollView(this);body=column();scroll.setFillViewport(true);scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));if(page.equals("خانه"))home();else if(page.equals("ثبت غذا"))addFoodPage();else if(page.equals("سوابق"))history();else if(page.equals("وزن"))weightPage();else quitPage();}
+ private double total(String date){Cursor c=db.getReadableDatabase().rawQuery("SELECT COALESCE(SUM(calories*grams/100.0),0) FROM meals WHERE day=?",new String[]{date});double x=0;if(c.moveToFirst())x=c.getDouble(0);c.close();return x;}
+ private int count(String date){Cursor c=db.getReadableDatabase().rawQuery("SELECT COUNT(*) FROM meals WHERE day=?",new String[]{date});int x=0;if(c.moveToFirst())x=c.getInt(0);c.close();return x;}
+ private void home(){double k=total(today());card("داشبورد امروز","اطلاعات روی همین گوشی ذخیره می‌شود؛ برای استفاده روزمره اینترنت لازم نیست.");activeCard.addView(text(fa(k)+" / "+fa(goal)+" کیلوکالری",26,k>goal?RED:TEAL,true));activeCard.addView(text(k>goal?"از هدف روزانه عبور کردی؛ نگران نباش و وعده بعدی را متعادل انتخاب کن.":k>=goal*.9?"به محدوده هدف نزدیک شدی.":"تا این لحظه "+fa(Math.max(0,goal-k))+" کیلوکالری تا هدف باقی مانده است.",12,k>goal?RED:MUTED,false));card("خلاصه وعده‌های امروز",count(today())+" مورد ثبت‌شده");listMeals(today(),activeCard);card("میانبرها","");activeCard.addView(button("＋ ثبت خوراکی",()->{page="ثبت غذا";show();}));}
+ private void addFoodPage(){card("ثبت خوراکی","مقادیر غذایی تقریبی و بر اساس هر ۱۰۰ گرم هستند.");Spinner sp=new Spinner(this);String[] names=new String[foods.length];for(int i=0;i<foods.length;i++)names[i]=foods[i].name+" · "+fa(foods[i].kcal)+" kcal/100g";sp.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,names));activeCard.addView(text("انتخاب خوراکی",12,MUTED,false));activeCard.addView(sp);EditText grams=edit("مقدار به گرم","100",2);LinearLayout.LayoutParams ep=new LinearLayout.LayoutParams(-1,-2);ep.setMargins(0,10,0,10);activeCard.addView(grams,ep);Spinner meal=new Spinner(this);meal.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"صبحانه","میان‌وعده","ناهار","عصرانه","شام"}));activeCard.addView(text("وعده",12,MUTED,false));activeCard.addView(meal);activeCard.addView(button("ثبت در دفتر غذایی",()->{int g;try{g=Integer.parseInt(grams.getText().toString());}catch(Exception e){g=0;}if(g<1||g>5000){toast("مقدار باید بین ۱ تا ۵۰۰۰ گرم باشد.");return;}Food f=foods[sp.getSelectedItemPosition()];db.getWritableDatabase().execSQL("INSERT INTO meals(day,name,grams,calories,meal) VALUES(?,?,?,?,?)",new Object[]{today(),f.name,g,f.kcal,meal.getSelectedItem().toString()});if(f.name.equals("نوشابه معمولی"))new AlertDialog.Builder(this).setTitle("یک یادآوری دوستانه ❤️").setMessage("نوشابه معمولی قند افزوده زیادی دارد و ارزش تغذیه‌ای کمی فراهم می‌کند. مصرف مکرر می‌تواند به سلامت دندان‌ها و کنترل وزن آسیب بزند. آب یا آب گازدار بدون شکر انتخاب بهتری است؛ خودت را سرزنش نکن.").setPositiveButton("متوجه شدم",null).show();toast("خوراکی ثبت شد.");page="خانه";show();}));}
+ private void listMeals(String date,LinearLayout target){Cursor c=db.getReadableDatabase().rawQuery("SELECT id,name,grams,calories,meal FROM meals WHERE day=? ORDER BY id DESC",new String[]{date});if(c.getCount()==0)target.addView(text("برای این روز هنوز خوراکی ثبت نشده است.",12,MUTED,false));while(c.moveToNext()){long id=c.getLong(0);String name=c.getString(1),meal=c.getString(4);double g=c.getDouble(2),k=c.getDouble(3)*g/100;LinearLayout r=row();TextView label=text(meal+" · "+name+"\n"+fa(g)+" گرم  |  "+fa(k)+" kcal",12,WHITE,false);r.addView(label,new LinearLayout.LayoutParams(0,-2,1));TextView del=text("حذف",11,RED,true);del.setPadding(12,10,12,10);del.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("این مورد حذف شود؟").setNegativeButton("انصراف",null).setPositiveButton("حذف",(a,b)->{db.getWritableDatabase().delete("meals","id=?",new String[]{String.valueOf(id)});show();}).show());r.addView(del);target.addView(r);View line=new View(this);line.setBackgroundColor(Color.rgb(29,52,73));target.addView(line,new LinearLayout.LayoutParams(-1,1));}c.close();}
+ private void history(){card("مدیریت و حذف سوابق","حذف موردی یا پاک‌کردن سوابق تغذیه؛ اطلاعات وزن و نفس نو جداگانه باقی می‌مانند.");Cursor d=db.getReadableDatabase().rawQuery("SELECT DISTINCT day FROM meals ORDER BY day DESC",null);while(d.moveToNext()){String day=d.getString(0);activeCard.addView(text(day+"  ·  "+count(day)+" مورد",13,TEAL,true));listMeals(day,activeCard);activeCard.addView(button("حذف همه خوراکی‌های این روز",()->confirmDelete("همه خوراکی‌های "+day+" حذف شوند؟",()->{db.getWritableDatabase().delete("meals","day=?",new String[]{day});show();})));}d.close();activeCard.addView(button("پاک‌کردن تمام سوابق تغذیه",()->confirmDelete("تمام سوابق تغذیه حذف شوند؟ اطلاعات وزن و نفس نو باقی می‌مانند.",()->{db.getWritableDatabase().delete("meals",null,null);show();})));}
+ private void confirmDelete(String msg,Runnable r){new AlertDialog.Builder(this).setMessage(msg).setNegativeButton("انصراف",null).setPositiveButton("حذف",(a,b)->r.run()).show();}
+ private void weightPage(){card("ثبت و پیگیری وزن","وزن‌ها فقط در پایگاه داده محلی این گوشی ذخیره می‌شوند.");EditText w=edit("وزن به کیلوگرم","",8194);activeCard.addView(w);activeCard.addView(button("ثبت وزن امروز",()->{try{double value=Double.parseDouble(w.getText().toString());if(value<20||value>350)throw new Exception();db.getWritableDatabase().execSQL("INSERT INTO weights(day,value) VALUES(?,?)",new Object[]{today(),value});toast("وزن ثبت شد.");show();}catch(Exception e){toast("وزن معتبر بین ۲۰ تا ۳۵۰ وارد کن.");}}));card("سوابق وزن","");Cursor c=db.getReadableDatabase().rawQuery("SELECT day,value FROM weights ORDER BY id DESC LIMIT 60",null);if(c.getCount()==0)activeCard.addView(text("هنوز وزنی ثبت نشده است.",12,MUTED,false));while(c.moveToNext())activeCard.addView(text(c.getString(0)+"     "+fa(c.getDouble(1))+" کیلوگرم",13,WHITE,false));c.close();}
+ private int unitPrice(){return getPreferences(0).getInt("cigarette_price",6500);}
+ private void quitPage(){int total=0;Cursor c=db.getReadableDatabase().rawQuery("SELECT COALESCE(SUM(count),0) FROM quit",null);if(c.moveToFirst())total=c.getInt(0);c.close();int todayCount=0;c=db.getReadableDatabase().rawQuery("SELECT COALESCE(SUM(count),0) FROM quit WHERE day=?",new String[]{today()});if(c.moveToFirst())todayCount=c.getInt(0);c.close();card("نفس نو","هر نخ نکشیده، یک قدم و یک پس‌انداز کوچک.");activeCard.addView(text("پس‌انداز تو",12,MUTED,false));activeCard.addView(text(fa((long)total*unitPrice())+" تومان",27,TEAL,true));activeCard.addView(text(fa(total)+" نخ در مجموع  ·  "+fa(todayCount)+" نخ امروز",13,WHITE,false));activeCard.addView(button("＋ ثبت یک نخ نکشیده · "+fa(unitPrice())+" تومان",()->{db.getWritableDatabase().execSQL("INSERT INTO quit(day,count) VALUES(?,1)",new Object[]{today()});show();}));activeCard.addView(button("برگرداندن آخرین ثبت امروز",()->{Cursor q=db.getReadableDatabase().rawQuery("SELECT id,count FROM quit WHERE day=? ORDER BY id DESC LIMIT 1",new String[]{today()});if(q.moveToFirst()){long id=q.getLong(0);int n=q.getInt(1);q.close();if(n>1)db.getWritableDatabase().execSQL("UPDATE quit SET count=count-1 WHERE id=?",new Object[]{id});else db.getWritableDatabase().delete("quit","id=?",new String[]{String.valueOf(id)});show();}else{q.close();toast("برای امروز ثبتی وجود ندارد.");}}));activeCard.addView(button("تنظیم قیمت هر نخ",()->{EditText e=edit("قیمت به تومان",String.valueOf(unitPrice()),2);new AlertDialog.Builder(this).setTitle("قیمت هر نخ سیگار").setView(e).setNegativeButton("انصراف",null).setPositiveButton("ذخیره",(a,b)->{try{int v=Integer.parseInt(e.getText().toString());if(v>0&&v<10000000)getPreferences(0).edit().putInt("cigarette_price",v).apply();show();}catch(Exception ex){toast("قیمت معتبر نیست.");}}).show();}));card("نشان‌های پیشرفت","");for(int m:new int[]{1,5,10,20,50,100,250,500})activeCard.addView(text((total>=m?"✓ ":"○ ")+fa(m)+" نخ"+(total>=m?" · دریافت شد":" · باقی مانده"),12,total>=m?TEAL:MUTED,true));card("وقتی وسوسه سراغت آمد","چند نفس آرام بکش، آب بنوش، از موقعیت محرک فاصله بگیر و چند دقیقه قدم بزن. اگر ترک دشوار است، کمک پزشک یا خدمات معتبر ترک دخانیات می‌تواند مؤثر باشد.");}
+ private void toast(String s){Toast.makeText(this,s,Toast.LENGTH_SHORT).show();}
+ @Override public void onBackPressed(){if(!page.equals("خانه")){page="خانه";show();}else super.onBackPressed();}
+ static class Food{String name;double kcal,p,c,f;Food(String n,double k,double p,double c,double f){name=n;kcal=k;this.p=p;this.c=c;this.f=f;}}
+ static class DB extends SQLiteOpenHelper{DB(Context c){super(c,"rejimyar_native.db",null,1);}@Override public void onCreate(SQLiteDatabase d){d.execSQL("CREATE TABLE meals(id INTEGER PRIMARY KEY AUTOINCREMENT,day TEXT,name TEXT,grams REAL,calories REAL,meal TEXT)");d.execSQL("CREATE TABLE weights(id INTEGER PRIMARY KEY AUTOINCREMENT,day TEXT,value REAL)");d.execSQL("CREATE TABLE quit(id INTEGER PRIMARY KEY AUTOINCREMENT,day TEXT,count INTEGER)");}@Override public void onUpgrade(SQLiteDatabase d,int o,int n){}}
 }

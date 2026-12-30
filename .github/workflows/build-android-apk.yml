@@ -1,4 +1,5 @@
 name: Build Rejimyar Android APK
+# Trigger a fresh verification build for the native Android branch
 
 on:
   push:

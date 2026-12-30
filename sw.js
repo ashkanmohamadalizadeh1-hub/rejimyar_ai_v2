@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rejimyar-v3';
+const CACHE_NAME = 'rejimyar-v5';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.svg', './icons/icon-512.svg'];
 
 self.addEventListener('install', event => {

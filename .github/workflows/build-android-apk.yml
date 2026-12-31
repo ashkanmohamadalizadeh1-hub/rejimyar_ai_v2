@@ -1,8 +1,9 @@
 name: Build Rejimyar Android APK
+# Trigger a fresh verification build for the native Android branch
 
 on:
   push:
-    branches: [main, feature/android-apk-wrapper]
+    branches: [main, feature/android-apk-wrapper, feature/native-android-app, feature/rejimyar-complete-ui-v1]
     paths:
       - 'android/**'
       - '.github/workflows/build-android-apk.yml'
@@ -26,13 +27,13 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build debug APK
+      - name: Build native offline APK
         working-directory: android
         run: gradle --no-daemon assembleDebug
       - name: Upload installable APK
         uses: actions/upload-artifact@v4
         with:
-          name: Rejimyar-Android-APK
+          name: Rejimyar-Native-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
